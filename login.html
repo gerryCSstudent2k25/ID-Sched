@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - ID Scheduling System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-id-card"></i>
+                    <h1>ID Scheduling System</h1>
+                </div>
+                <nav class="nav-links">
+                    <a href="index.html"><i class="fas fa-home"></i> Home</a>
+                    <a href="login.html" class="active"><i class="fas fa-sign-in-alt"></i> Login</a>
+                    <a href="register.html"><i class="fas fa-user-plus"></i> Register</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="container">
+            <div class="auth-container">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <h2>Welcome Back</h2>
+                        <p>Sign in to your account</p>
+                    </div>
+                    
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="loginEmail">Email Address</label>
+                            <input type="email" id="loginEmail" class="form-control" placeholder="Enter your email" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="loginPassword">Password</label>
+                            <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                <i class="fas fa-sign-in-alt"></i> Sign In
+                            </button>
+                        </div>
+                        
+                        <div class="form-group text-center">
+                            <a href="#" id="forgotPasswordLink">Forgot your password?</a>
+                        </div>
+                        
+                        <div class="divider">
+                            <span>OR</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <button type="button" class="btn btn-google" style="width: 100%;" id="googleSignInBtn">
+                                <i class="fab fa-google"></i> Sign in with Google
+                            </button>
+                        </div>
+                        
+                        <div class="form-group text-center">
+                            <p>Don't have an account? <a href="register.html">Create one here</a></p>
+                        </div>
+
+                        <!-- Demo Accounts -->
+                        <div class="demo-accounts">
+                            <h4>Demo Accounts:</h4>
+                            <div class="demo-account">
+                                <strong>Admin:</strong> admin@school.edu / admin123
+                            </div>
+                            <div class="demo-account">
+                                <strong>Student:</strong> student@school.edu / student123
+                            </div>
+                            <div class="demo-account">
+                                <strong>Google:</strong> Click "Sign in with Google"
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Forgot Password Modal -->
+    <div class="modal" id="forgotPasswordModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Reset Your Password</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="forgotPasswordForm">
+                <div class="form-group">
+                    <p>Enter your email address and we'll send you a link to reset your password.</p>
+                    <label for="resetEmail">Email Address</label>
+                    <input type="email" id="resetEmail" class="form-control" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-paper-plane"></i> Send Reset Link
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container"></div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Firebase SDK (MUST load first) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <!-- Project Scripts (load after Firebase) -->
+        <script src="JS/firebase-config.js"></script>
+        <script src="JS/firebase-auth.js"></script>
+        <script src="JS/data.js"></script>
+        <script src="JS/auth.js"></script>
+    
+    <script>
+        // Check if user is already logged in - redirect to appropriate dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (currentUser) {
+                if (currentUser.role === 'admin') {
+                    window.location.href = 'admin-dashboard.html';
+                } else {
+                    window.location.href = 'dashboard.html';
+                }
+            }
+        });
+
+        // DOM Elements
+        const loginForm = document.getElementById('loginForm');
+        const forgotPasswordModal = document.getElementById('forgotPasswordModal');
+        const forgotPasswordForm = document.getElementById('forgotPasswordForm');
+        const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+        const googleSignInBtn = document.getElementById('googleSignInBtn');
+        const closeModalButtons = document.querySelectorAll('.close-modal');
+
+        // Create demo student account if not exists
+        function createDemoAccounts() {
+            const demoStudent = db.getUserByEmail('student@school.edu');
+            if (!demoStudent) {
+                db.createUser({
+                    fullName: 'Demo Student',
+                    email: 'student@school.edu',
+                    password: 'student123',
+                    studentId: 'STU2024001',
+                    department: 'Computer Science',
+                    profilePicture: null
+                });
+            }
+            
+            const demoAdmin = db.getUserByEmail('admin@school.edu');
+            if (!demoAdmin) {
+                db.createUser({
+                    fullName: 'System Administrator',
+                    email: 'admin@school.edu',
+                    password: 'admin123',
+                    studentId: 'ADMIN001',
+                    department: 'Administration',
+                    profilePicture: null,
+                    role: 'admin'
+                });
+            }
+        }
+
+        // Event Listeners
+        loginForm.addEventListener('submit', handleLogin);
+        forgotPasswordLink.addEventListener('click', showForgotPasswordModal);
+        forgotPasswordForm.addEventListener('submit', handlePasswordReset);
+        googleSignInBtn.addEventListener('click', handleGoogleSignIn);
+
+        // Close modal when clicking X
+        closeModalButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                forgotPasswordModal.style.display = 'none';
+            });
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === forgotPasswordModal) {
+                forgotPasswordModal.style.display = 'none';
+            }
+        });
+
+        // Functions
+        async function handleLogin(e) {
+            e.preventDefault();
+            console.log('handleLogin called');
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            console.log('Attempting login with email:', email);
+            
+            const result = await authManager.loginWithEmail(email, password);
+            console.log('Login result:', result);
+            
+            if (result.success) {
+                console.log('Login successful, user:', result.user);
+                showToast('Login successful! Redirecting...', 'success');
+                setTimeout(() => {
+                    console.log('Redirecting to:', result.user.role === 'admin' ? 'admin-dashboard.html' : 'dashboard.html');
+                    if (result.user.role === 'admin') {
+                        window.location.href = 'admin-dashboard.html';
+                    } else {
+                        window.location.href = 'dashboard.html';
+                    }
+                }, 1000);
+            } else {
+                console.log('Login failed:', result.error);
+                showToast(result.error, 'error');
+            }
+        }
+
+        function showForgotPasswordModal(e) {
+            e.preventDefault();
+            forgotPasswordModal.style.display = 'flex';
+        }
+
+        async function handlePasswordReset(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('resetEmail').value;
+            
+            const result = await authManager.resetPassword(email);
+            
+            if (result.success) {
+                showToast('Password reset email sent!', 'success');
+                forgotPasswordModal.style.display = 'none';
+                forgotPasswordForm.reset();
+            } else {
+                showToast(result.error, 'error');
+            }
+        }
+
+        async function handleGoogleSignIn() {
+            console.log('handleGoogleSignIn called');
+            const result = await authManager.signInWithGoogle();
+            
+            console.log('Google sign-in result:', result);
+            
+            if (result.success) {
+                showToast('Google sign-in successful! Redirecting...', 'success');
+                
+                // Wait a moment for auth state to update, then redirect
+                setTimeout(() => {
+                    const user = authManager.getCurrentUser();
+                    console.log('Current user after Google sign-in:', user);
+                    
+                    if (user && user.role === 'admin') {
+                        console.log('Redirecting to admin dashboard');
+                        window.location.href = 'admin-dashboard.html';
+                    } else {
+                        console.log('Redirecting to student dashboard');
+                        window.location.href = 'dashboard.html';
+                    }
+                }, 1500);
+            } else {
+                console.error('Google sign-in failed:', result.error);
+                showToast(result.error, 'error');
+            }
+        }
+
+        // Initialize theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.body.setAttribute('data-theme', savedTheme);
+
+        // Create demo accounts on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            createDemoAccounts();
+            
+            // Check if user is already logged in
+            if (authManager.isAuthenticated()) {
+                const user = authManager.getCurrentUser();
+                if (user.role === 'admin') {
+                    window.location.href = 'admin-dashboard.html';
+                } else {
+                    window.location.href = 'dashboard.html';
+                }
+            }
+        });
+    </script>
+
+    <style>
+        .demo-accounts {
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--light-gray);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--primary);
+        }
+
+        .demo-accounts h4 {
+            margin-bottom: 10px;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .demo-account {
+            padding: 5px 0;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .demo-account strong {
+            color: var(--dark);
+        }
+    </style>
+    
+</body>
+</html>

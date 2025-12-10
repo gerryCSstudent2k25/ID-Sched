@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - ID Scheduling System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-id-card"></i>
+                    <h1>ID Scheduling System</h1>
+                </div>
+                <nav class="nav-links">
+                    <a href="dashboard.html" class="active"><i class="fas fa-home"></i> Dashboard</a>
+                    <!-- Top quick actions for student -->
+                    <div class="header-actions" style="display:flex;gap:10px;align-items:center;margin-left:16px;">
+                        <button id="topScheduleBtn" class="btn btn-sm btn-outline" title="Schedule Appointment" onclick="if(studentDashboard) studentDashboard.openScheduleModal();">
+                            <i class="fas fa-calendar-plus"></i>
+                        </button>
+                        <button id="topStatusBtn" class="btn btn-sm btn-outline" title="Check Status" onclick="if(document.getElementById('idstatus')) { document.getElementById('idstatus').scrollIntoView({behavior:'smooth', block:'start'}); }">
+                            <i class="fas fa-id-card"></i>
+                        </button>
+                        <button id="topDocumentsBtn" class="btn btn-sm btn-outline" title="Upload Documents" onclick="if(studentDashboard) studentDashboard.openUploadModal();">
+                            <i class="fas fa-upload"></i>
+                        </button>
+                        <button id="topHistoryBtn" class="btn btn-sm btn-outline" title="View History" onclick="if(document.getElementById('appointments')) { document.getElementById('appointments').scrollIntoView({behavior:'smooth', block:'start'}); }">
+                            <i class="fas fa-history"></i>
+                        </button>
+                    </div>
+                </nav>
+                <div class="user-info">
+                    <img id="userAvatar" src="https://ui-avatars.com/api/?name=Student&background=random" 
+                         alt="User Avatar" class="user-avatar">
+                    <span id="userName">Student</span>
+                    <button class="btn btn-outline" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="container">
+            <div class="dashboard">
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <ul class="sidebar-menu">
+                        <li><a href="dashboard.html" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                        <li><a href="#" id="scheduleAppointmentBtn"><i class="fas fa-calendar-plus"></i> Schedule Appointment</a></li>
+                        <li><a href="#appointments"><i class="fas fa-history"></i> Appointment History</a></li>
+                        <li><a href="#idstatus"><i class="fas fa-id-card"></i> ID Status</a></li>
+                        <li><a href="#" id="uploadDocumentsBtn"><i class="fas fa-upload"></i> Upload Documents</a></li>
+                        <li><a href="settings.html"><i class="fas fa-user-cog"></i> Profile Settings</a></li>
+                        <li><a href="#help"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+                    </ul>
+                </aside>
+
+                <!-- Content Area -->
+                <section class="content">
+                    <h2 class="page-title">Student Dashboard</h2>
+                    
+                    <!-- Welcome Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Welcome, <span id="welcomeName">Student</span>!</h3>
+                            <span class="status-badge status-pending">Student</span>
+                        </div>
+                        <p>Welcome to the ID Scheduling System. You can schedule appointments for ID processing, track your application status, and upload required documents.</p>
+                        <div id="emailVerificationAlert" class="alert alert-warning" style="display: none; margin-top: 15px; padding: 10px; background: #fff3cd; border-radius: var(--border-radius);">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Please verify your email address. <a href="#" id="resendVerification">Resend verification email</a></span>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card">
+                        <h3 class="card-header">Quick Actions</h3>
+                        <div class="quick-actions">
+                            <button class="btn btn-primary" id="quickScheduleBtn">
+                                <i class="fas fa-calendar-plus"></i> Schedule Appointment
+                            </button>
+                            <button class="btn btn-secondary" id="quickUploadBtn">
+                                <i class="fas fa-upload"></i> Upload Documents
+                            </button>
+                            <button class="btn btn-success" id="quickStatusBtn">
+                                <i class="fas fa-id-card"></i> Check ID Status
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ID Status Section -->
+                    <div class="card" id="idstatus">
+                        <div class="card-header">
+                            <h3>ID Application Status</h3>
+                            <a href="#" class="btn btn-outline btn-sm" id="refreshStatusBtn">Refresh</a>
+                        </div>
+                        <div id="idStatusContent">
+                            <!-- Dynamic content will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Current Appointment Status -->
+                    <div class="card" id="appointments">
+                        <div class="card-header">
+                            <h3>Current Appointment Status</h3>
+                            <a href="#" class="btn btn-outline btn-sm" id="refreshAppointmentBtn">Refresh</a>
+                        </div>
+                        <div id="appointmentStatus">
+                            <!-- Dynamic content will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Recent Appointments -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Appointment History</h3>
+                            <a href="#" class="btn btn-outline btn-sm" id="refreshHistoryBtn">Refresh</a>
+                        </div>
+                        <div id="appointmentsContainer">
+                            <!-- Appointments will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Document Status -->
+                    <div class="card" id="documents">
+                        <div class="card-header">
+                            <h3>Document Status</h3>
+                            <a href="#" class="btn btn-outline btn-sm" id="refreshDocumentsBtn">Refresh</a>
+                        </div>
+                        <div id="documentsStatus">
+                            <!-- Documents status will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Help & Support Section -->
+                    <div class="card" id="help">
+                        <h3 class="card-header">Help & Support</h3>
+                        <div class="help-content">
+                            <div class="help-item">
+                                <h4><i class="fas fa-question-circle"></i> Frequently Asked Questions</h4>
+                                <div class="faq-list">
+                                    <div class="faq-item">
+                                        <strong>Q: What documents do I need for ID processing?</strong>
+                                        <p>A: You need Certificate of Registration (COR), 2x2 ID picture, and valid school ID (for renewals).</p>
+                                    </div>
+                                    <div class="faq-item">
+                                        <strong>Q: How long does ID processing take?</strong>
+                                        <p>A: Typically 3-5 working days after document verification.</p>
+                                    </div>
+                                    <div class="faq-item">
+                                        <strong>Q: Can I reschedule my appointment?</strong>
+                                        <p>A: Yes, you can reschedule up to 24 hours before your appointment time.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="help-item">
+                                <h4><i class="fas fa-phone"></i> Contact Support</h4>
+                                <div class="contact-info">
+                                    <p><strong>Registrar's Office:</strong> registrar@school.edu</p>
+                                    <p><strong>ID Section:</strong> idsection@school.edu</p>
+                                    <p><strong>Phone:</strong> (555) 123-4567</p>
+                                    <p><strong>Office Hours:</strong> Mon-Fri, 8:00 AM - 5:00 PM</p>
+                                </div>
+                            </div>
+                            
+                            <div class="help-item">
+                                <h4><i class="fas fa-download"></i> Download Forms</h4>
+                                <div class="download-links">
+                                    <a href="#" class="btn btn-outline btn-sm">
+                                        <i class="fas fa-download"></i> ID Application Form
+                                    </a>
+                                    <a href="#" class="btn btn-outline btn-sm">
+                                        <i class="fas fa-download"></i> COR Request Form
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Schedule Appointment Modal -->
+    <div class="modal" id="scheduleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Schedule New Appointment</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="scheduleForm">
+                <div class="form-group">
+                    <label for="appointmentType">Appointment Type</label>
+                    <select id="appointmentType" class="form-control" required>
+                        <option value="">Select type</option>
+                        <option value="new_id">New ID Application</option>
+                        <option value="replacement">ID Replacement</option>
+                        <option value="renewal">ID Renewal</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="preferredDate">Preferred Date</label>
+                    <input type="date" id="preferredDate" class="form-control" required min="">
+                </div>
+                <div class="form-group">
+                    <label for="preferredTime">Preferred Time</label>
+                    <select id="preferredTime" class="form-control" required>
+                        <option value="">Select time</option>
+                        <option value="morning">Morning (9:00 AM - 12:00 PM)</option>
+                        <option value="afternoon">Afternoon (1:00 PM - 4:00 PM)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="additionalNotes">Additional Notes (Optional)</label>
+                    <textarea id="additionalNotes" class="form-control" rows="3" placeholder="Any special requirements or notes..."></textarea>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-calendar-check"></i> Schedule Appointment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Upload Documents Modal -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>Upload Required Documents</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="upload-container">
+                <div class="upload-instructions">
+                    <h4>Required Documents for ID Processing:</h4>
+                    <ul>
+                        <li>Certificate of Registration (COR) - PDF or Image</li>
+                        <li>ID Picture - JPG/PNG (2x2, white background)</li>
+                        <li>Valid School ID (if renewal) - PDF or Image</li>
+                    </ul>
+                    <p><strong>Maximum file size: 5MB per file</strong></p>
+                </div>
+
+                <form id="uploadForm">
+                    <div class="form-group">
+                        <label for="documentType">Document Type</label>
+                        <select id="documentType" class="form-control" required>
+                            <option value="">Select document type</option>
+                            <option value="cor">Certificate of Registration (COR)</option>
+                            <option value="id_picture">ID Picture</option>
+                            <option value="school_id">School ID</option>
+                            <option value="proof_of_enrollment">Proof of Enrollment</option>
+                            <option value="other">Other Document</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fileUpload">Select File</label>
+                        <input type="file" id="fileUpload" class="form-control" 
+                               accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" required>
+                        <small class="form-text">Supported formats: JPG, PNG, PDF, DOC, DOCX (Max: 5MB)</small>
+                    </div>
+
+                    <div class="upload-preview" id="uploadPreview" style="display: none;">
+                        <h5>File Preview:</h5>
+                        <div class="preview-content" id="previewContent"></div>
+                        <div class="file-info" id="fileInfo"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="documentNotes">Notes (Optional)</label>
+                        <textarea id="documentNotes" class="form-control" rows="3" 
+                                  placeholder="Any notes about this document..."></textarea>
+                    </div>
+
+                    <div class="upload-actions">
+                        <button type="button" class="btn btn-outline" id="cancelUpload">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="submitUpload">
+                            <i class="fas fa-upload"></i> Upload Document
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme Toggle -->
+    <div class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container"></div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+
+    <!-- JavaScript Files -->
+    <script src="JS/firebase-config.js"></script>
+    <script src="JS/firebase-auth.js"></script>
+    <script src="JS/data.js"></script>
+    <script src="JS/auth.js"></script>
+    <script src="JS/file-upload.js"></script>
+    <script src="JS/upload.js"></script>
+    <script src="JS/dashboard.js"></script>
+    
+    <script>
+        // Check if user is logged in - redirect to login if not
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Additional role checks for admin dashboard
+            if (window.location.pathname.includes('admin-dashboard.html') && currentUser.role !== 'admin') {
+                window.location.href = 'dashboard.html';
+                return;
+            }
+        });
+
+        // Initialize dashboard when DOM is loaded
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Add a small delay to ensure authManager has initialized
+            await new Promise(resolve => setTimeout(resolve, 100));
+            
+            console.log('[dashboard.js] Checking auth...', {
+                authenticated: authManager.isAuthenticated(),
+                isAdmin: authManager.isAdmin(),
+                currentUser: authManager.getCurrentUser()
+            });
+
+            if (!authManager.isAuthenticated()) {
+                console.log('[dashboard.js] Not authenticated, redirecting to login');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Check if user is admin (redirect to admin dashboard)
+            if (authManager.isAdmin()) {
+                console.log('[dashboard.js] User is admin, redirecting to admin-dashboard');
+                window.location.href = 'admin-dashboard.html';
+                return;
+            }
+
+            // Initialize theme
+            const themeToggle = document.getElementById('themeToggle');
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+            const icon = themeToggle.querySelector('i');
+            icon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+
+            themeToggle.addEventListener('click', () => {
+                document.body.setAttribute('data-theme', 
+                    document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+                
+                const icon = themeToggle.querySelector('i');
+                if (document.body.getAttribute('data-theme') === 'dark') {
+                    icon.className = 'fas fa-sun';
+                } else {
+                    icon.className = 'fas fa-moon';
+                }
+                
+                localStorage.setItem('theme', document.body.getAttribute('data-theme'));
+            });
+
+            // Check email verification
+            const user = authManager.getCurrentUser();
+            const emailVerificationAlert = document.getElementById('emailVerificationAlert');
+            const resendVerificationLink = document.getElementById('resendVerification');
+            
+            if (user && !user.emailVerified) {
+                emailVerificationAlert.style.display = 'block';
+            }
+
+            resendVerificationLink?.addEventListener('click', async (e) => {
+                e.preventDefault();
+                showToast('Verification email sent!', 'success');
+            });
+
+            // Logout functionality
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                try {
+                    await authManager.logout();
+                    window.location.href = 'login.html';
+                } catch (error) {
+                    console.error('Logout error:', error);
+                    showToast('Error during logout', 'error');
+                }
+            });
+
+            // Schedule appointment buttons
+            const scheduleButtons = [
+                document.getElementById('scheduleAppointmentBtn'),
+                document.getElementById('quickScheduleBtn'),
+                document.getElementById('scheduleFirstAppointment')
+            ];
+
+            scheduleButtons.forEach(btn => {
+                if (btn) {
+                    btn.addEventListener('click', () => {
+                        document.getElementById('scheduleModal').style.display = 'flex';
+                        // Set minimum date to today
+                        const today = new Date().toISOString().split('T')[0];
+                        document.getElementById('preferredDate').min = today;
+                    });
+                }
+            });
+
+            // Upload document buttons
+            const uploadButtons = [
+                document.getElementById('uploadDocumentsBtn'),
+                document.getElementById('quickUploadBtn'),
+                document.getElementById('uploadFirstDocument')
+            ];
+
+            uploadButtons.forEach(btn => {
+                if (btn) {
+                    btn.addEventListener('click', () => {
+                        document.getElementById('uploadModal').style.display = 'flex';
+                    });
+                }
+            });
+
+            // Quick status button
+            document.getElementById('quickStatusBtn').addEventListener('click', () => {
+                document.getElementById('idstatus').scrollIntoView({ 
+                    behavior: 'smooth' 
+                });
+            });
+
+            // Close modals when clicking X
+            document.querySelectorAll('.close-modal').forEach(button => {
+                button.addEventListener('click', () => {
+                    document.getElementById('scheduleModal').style.display = 'none';
+                    document.getElementById('uploadModal').style.display = 'none';
+                });
+            });
+
+            // Close modals when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === document.getElementById('scheduleModal')) {
+                    document.getElementById('scheduleModal').style.display = 'none';
+                }
+                if (e.target === document.getElementById('uploadModal')) {
+                    document.getElementById('uploadModal').style.display = 'none';
+                }
+            });
+
+            // Schedule form submission
+            document.getElementById('scheduleForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const appointmentData = {
+                    type: document.getElementById('appointmentType').value,
+                    preferredDate: document.getElementById('preferredDate').value,
+                    preferredTime: document.getElementById('preferredTime').value,
+                    notes: document.getElementById('additionalNotes').value,
+                    status: 'pending'
+                };
+
+                try {
+                    showLoading(true);
+                    const user = authManager.getCurrentUser();
+                    const newAppointment = db.createAppointment({
+                        ...appointmentData,
+                        studentId: user.id,
+                        studentEmail: user.email,
+                        studentName: user.fullName
+                    });
+
+                    showLoading(false);
+                    showToast('Appointment scheduled successfully!', 'success');
+                    document.getElementById('scheduleModal').style.display = 'none';
+                    document.getElementById('scheduleForm').reset();
+                    
+                    // Reload appointments and status
+                    loadAppointments();
+                    loadIDStatus();
+                } catch (error) {
+                    showLoading(false);
+                    showToast('Error scheduling appointment: ' + error.message, 'error');
+                }
+            });
+
+            // Upload form submission
+            document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const fileInput = document.getElementById('fileUpload');
+                const documentType = document.getElementById('documentType').value;
+                const notes = document.getElementById('documentNotes').value;
+                const submitBtn = document.getElementById('submitUpload');
+                
+                const file = fileInput.files[0];
+                
+                if (!file || !documentType) {
+                    showToast('Please select a file and document type', 'error');
+                    return;
+                }
+
+                try {
+                    showLoading(true);
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<div class="loading"></div> Uploading...';
+
+                    const user = authManager.getCurrentUser();
+                    
+                    // Upload file to Firebase Storage with progress tracking
+                    const uploadResult = await fileUploadManager.uploadFile(
+                        file,
+                        user.id,
+                        documentType,
+                        (progress) => {
+                            submitBtn.innerHTML = `<div class="loading"></div> Uploading... ${Math.round(progress)}%`;
+                        }
+                    );
+
+                    // Save file metadata to Firestore
+                    await fileUploadManager.saveFileMetadataToFirestore(uploadResult, user.id);
+
+                    // Also save to documents collection with notes
+                    const documentData = {
+                        studentId: user.id,
+                        studentEmail: user.email,
+                        studentName: user.fullName,
+                        type: documentType,
+                        fileName: uploadResult.fileName,
+                        originalName: uploadResult.originalName,
+                        downloadURL: uploadResult.downloadURL,
+                        storagePath: uploadResult.fullPath,
+                        fileSize: uploadResult.size,
+                        fileType: uploadResult.type,
+                        notes: notes,
+                        status: 'pending',
+                        uploadedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    };
+
+                    await firebaseDb.collection('student_documents').add(documentData);
+
+                    showLoading(false);
+                    showToast('Document uploaded successfully!', 'success');
+                    
+                    // Close modal and reset form
+                    document.getElementById('uploadModal').style.display = 'none';
+                    document.getElementById('uploadForm').reset();
+                    document.getElementById('uploadPreview').style.display = 'none';
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-upload"></i> Upload Document';
+                    
+                    // Refresh documents display
+                    loadDocuments();
+                    loadIDStatus();
+
+                } catch (error) {
+                    showLoading(false);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-upload"></i> Upload Document';
+                    showToast('Error uploading file: ' + error.message, 'error');
+                    console.error('Upload error:', error);
+                }
+            });
+
+            // File input change event for preview
+            document.getElementById('fileUpload').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                const preview = document.getElementById('uploadPreview');
+                const previewContent = document.getElementById('previewContent');
+                const fileInfo = document.getElementById('fileInfo');
+                
+                if (file) {
+                    // Show preview section
+                    preview.style.display = 'block';
+
+                    // Display file info
+                    fileInfo.innerHTML = `
+                        <p><strong>File Name:</strong> ${file.name}</p>
+                        <p><strong>File Size:</strong> ${formatFileSize(file.size)}</p>
+                        <p><strong>File Type:</strong> ${file.type}</p>
+                    `;
+
+                    // Show preview based on file type
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            previewContent.innerHTML = `
+                                <img src="${e.target.result}" alt="File Preview" style="max-width: 100%; max-height: 200px;">
+                            `;
+                        };
+                        reader.readAsDataURL(file);
+                    } else if (file.type === 'application/pdf') {
+                        previewContent.innerHTML = `
+                            <div class="pdf-preview">
+                                <i class="fas fa-file-pdf" style="font-size: 3rem; color: #e63946;"></i>
+                                <p>PDF Document</p>
+                            </div>
+                        `;
+                    } else {
+                        previewContent.innerHTML = `
+                            <div class="file-preview">
+                                <i class="fas fa-file" style="font-size: 3rem; color: var(--primary);"></i>
+                                <p>${file.name}</p>
+                            </div>
+                        `;
+                    }
+                }
+            });
+
+            // Cancel upload button
+            document.getElementById('cancelUpload').addEventListener('click', () => {
+                document.getElementById('uploadModal').style.display = 'none';
+                document.getElementById('uploadForm').reset();
+                document.getElementById('uploadPreview').style.display = 'none';
+            });
+
+            // Navigation scroll to sections
+            document.querySelectorAll('.nav-links a[href^="#"]').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href').substring(1);
+                    const targetElement = document.getElementById(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({ 
+                            behavior: 'smooth' 
+                        });
+                    }
+                });
+            });
+
+            // Initialize StudentDashboard class
+            console.log('Initializing StudentDashboard...');
+            try {
+                studentDashboard = new StudentDashboard();
+                console.log('StudentDashboard initialized successfully');
+            } catch (error) {
+                console.error('Error initializing StudentDashboard:', error);
+                showToast('Error initializing dashboard: ' + error.message, 'error');
+            }
+
+            // Load user data and appointments
+            await loadUserData();
+            loadAppointments();
+            loadDocuments();
+            loadIDStatus();
+        });
+
+        async function loadUserData() {
+            try {
+                const user = authManager.getCurrentUser();
+                
+                // Update UI with user data
+                document.getElementById('userName').textContent = user.fullName || 'Student';
+                document.getElementById('welcomeName').textContent = user.fullName || 'Student';
+                
+                if (user.profilePicture) {
+                    document.getElementById('userAvatar').src = user.profilePicture;
+                } else {
+                    // Generate avatar based on name
+                    const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullName || 'Student')}&background=random`;
+                    document.getElementById('userAvatar').src = avatarUrl;
+                }
+            } catch (error) {
+                console.error('Error loading user data:', error);
+            }
+        }
+
+        function loadAppointments() {
+            const user = authManager.getCurrentUser();
+            const appointments = db.getAppointmentsByStudentId(user.id);
+            
+            renderAppointments(appointments);
+            updateAppointmentStatus(appointments);
+        }
+
+        function loadDocuments() {
+            const user = authManager.getCurrentUser();
+            const documents = db.getDocumentsByStudentId(user.id);
+            renderDocuments(documents);
+        }
+
+        function loadIDStatus() {
+            const user = authManager.getCurrentUser();
+            const appointments = db.getAppointmentsByStudentId(user.id);
+            const documents = db.getDocumentsByStudentId(user.id);
+            
+            const container = document.getElementById('idStatusContent');
+            if (!container) return;
+            
+            // Check if user has started ID application
+            const hasAppointments = appointments.length > 0;
+            const hasDocuments = documents.length > 0;
+            const approvedAppointment = appointments.find(apt => apt.status === 'approved' || apt.status === 'scheduled');
+            const completedAppointment = appointments.find(apt => apt.status === 'completed');
+            
+            if (completedAppointment) {
+                container.innerHTML = `
+                    <div class="status-success">
+                        <div class="success-header">
+                            <i class="fas fa-check-circle" style="color: #28a745; font-size: 3rem;"></i>
+                            <h3>ID Processing Complete!</h3>
+                        </div>
+                        <div class="success-details">
+                            <p><strong>Status:</strong> Your ID has been processed and is ready for pickup.</p>
+                            <p><strong>Completed:</strong> ${formatDate(completedAppointment.processedAt)}</p>
+                            <div class="success-actions">
+                                <button class="btn btn-success">
+                                    <i class="fas fa-download"></i> Download Receipt
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (approvedAppointment) {
+                container.innerHTML = `
+                    <div class="status-progress">
+                        <div class="progress-header">
+                            <i class="fas fa-cog" style="color: var(--primary); font-size: 2rem;"></i>
+                            <h3>ID Processing In Progress</h3>
+                        </div>
+                        <div class="progress-steps">
+                            <div class="step completed">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Appointment Approved</span>
+                            </div>
+                            <div class="step active">
+                                <i class="fas fa-cog"></i>
+                                <span>ID Being Processed</span>
+                            </div>
+                            <div class="step">
+                                <i class="fas fa-id-card"></i>
+                                <span>Ready for Pickup</span>
+                            </div>
+                        </div>
+                        <div class="progress-details">
+                            <p><strong>Estimated Completion:</strong> 3-5 working days</p>
+                            <p><strong>Current Status:</strong> ${approvedAppointment.adminRemarks || 'Being processed'}</p>
+                        </div>
+                    </div>
+                `;
+            } else if (hasAppointments || hasDocuments) {
+                container.innerHTML = `
+                    <div class="status-started">
+                        <div class="started-header">
+                            <i class="fas fa-play-circle" style="color: var(--warning); font-size: 2rem;"></i>
+                            <h3>ID Application Started</h3>
+                        </div>
+                        <div class="progress-steps">
+                            <div class="step ${hasAppointments ? 'completed' : ''}">
+                                <i class="fas ${hasAppointments ? 'fa-check-circle' : 'fa-clock'}"></i>
+                                <span>Schedule Appointment</span>
+                            </div>
+                            <div class="step ${hasDocuments ? 'completed' : ''}">
+                                <i class="fas ${hasDocuments ? 'fa-check-circle' : 'fa-clock'}"></i>
+                                <span>Upload Documents</span>
+                            </div>
+                            <div class="step">
+                                <i class="fas fa-clock"></i>
+                                <span>Admin Approval</span>
+                            </div>
+                            <div class="step">
+                                <i class="fas fa-clock"></i>
+                                <span>ID Processing</span>
+                            </div>
+                        </div>
+                        <div class="next-steps">
+                            <h4>Next Steps:</h4>
+                            <ul>
+                                ${!hasAppointments ? '<li>Schedule your ID appointment</li>' : ''}
+                                ${!hasDocuments ? '<li>Upload required documents</li>' : ''}
+                                <li>Wait for admin approval</li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-id-card"></i>
+                        <h3>No ID Application Started</h3>
+                        <p>Start your ID application by scheduling an appointment and uploading required documents.</p>
+                        <div class="status-requirements">
+                            <h4>Requirements:</h4>
+                            <ul>
+                                <li><i class="fas fa-check-circle text-success"></i> Student Account Registration</li>
+                                <li><i class="fas fa-clock text-warning"></i> Schedule Appointment</li>
+                                <li><i class="fas fa-clock text-warning"></i> Upload Required Documents</li>
+                                <li><i class="fas fa-clock text-warning"></i> Admin Approval</li>
+                                <li><i class="fas fa-clock text-warning"></i> ID Processing</li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderAppointments(appointments) {
+            const container = document.getElementById('appointmentsContainer');
+            if (!container) return;
+
+            if (appointments.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-history"></i>
+                        <h3>No Appointment History</h3>
+                        <p>Your appointment history will appear here once you schedule appointments.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort by date (newest first)
+            appointments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            container.innerHTML = `
+                <div class="appointment-history">
+                    ${appointments.map(appointment => `
+                        <div class="history-item">
+                            <div class="history-info">
+                                <h4>${getAppointmentTypeText(appointment.type)}</h4>
+                                <p><strong>Date:</strong> ${formatDate(appointment.preferredDate)}</p>
+                                <p><strong>Time:</strong> ${getTimeText(appointment.preferredTime)}</p>
+                                <p><strong>Status:</strong> 
+                                    <span class="status-badge status-${appointment.status}">
+                                        ${appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1)}
+                                    </span>
+                                </p>
+                                ${appointment.adminRemarks ? `<p><strong>Remarks:</strong> ${appointment.adminRemarks}</p>` : ''}
+                            </div>
+                            <div class="history-date">
+                                ${formatDate(appointment.createdAt)}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function updateAppointmentStatus(appointments) {
+            const statusContainer = document.getElementById('appointmentStatus');
+            if (!statusContainer) return;
+
+            const activeAppointment = appointments.find(apt => 
+                ['pending', 'approved', 'scheduled'].includes(apt.status)
+            );
+
+            if (activeAppointment) {
+                statusContainer.innerHTML = `
+                    <div class="appointment-progress">
+                        <div class="progress-bar">
+                            <div class="progress" style="width: ${getProgressWidth(activeAppointment.status)}%"></div>
+                        </div>
+                        <div class="progress-labels">
+                            <span class="${activeAppointment.status === 'pending' ? 'active' : ''}">Pending</span>
+                            <span class="${activeAppointment.status === 'approved' ? 'active' : ''}">Approved</span>
+                            <span class="${activeAppointment.status === 'scheduled' ? 'active' : ''}">Scheduled</span>
+                            <span class="${activeAppointment.status === 'completed' ? 'active' : ''}">Completed</span>
+                        </div>
+                    </div>
+                    <div class="status-details" style="margin-top: 15px;">
+                        <p><strong>Current Status:</strong> <span class="status-badge status-${activeAppointment.status}">
+                            ${activeAppointment.status.charAt(0).toUpperCase() + activeAppointment.status.slice(1)}
+                        </span></p>
+                        <p><strong>Appointment Type:</strong> ${getAppointmentTypeText(activeAppointment.type)}</p>
+                        ${activeAppointment.scheduledDate ? 
+                            `<p><strong>Scheduled Date:</strong> ${formatDate(activeAppointment.scheduledDate)}</p>` : ''}
+                        ${activeAppointment.adminRemarks ? 
+                            `<p><strong>Admin Remarks:</strong> ${activeAppointment.adminRemarks}</p>` : ''}
+                    </div>
+                `;
+            } else {
+                statusContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-plus"></i>
+                        <h3>No Active Appointment</h3>
+                        <p>You haven't scheduled any appointments yet.</p>
+                        <button class="btn btn-primary" id="scheduleFirstAppointment">
+                            Schedule Your First Appointment
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function renderDocuments(documents) {
+            const container = document.getElementById('documentsStatus');
+            if (!container) return;
+
+            if (documents.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-file-upload"></i>
+                        <h3>No Documents Uploaded</h3>
+                        <p>Upload your required documents to complete your ID application.</p>
+                        <button class="btn btn-secondary" id="uploadFirstDocument">
+                            Upload Documents
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = documents.map(doc => `
+                <div class="appointment-card">
+                    <div class="appointment-header">
+                        <h4>${getDocumentTypeText(doc.type)}</h4>
+                        <span class="status-badge status-${doc.status || 'pending'}">
+                            ${(doc.status || 'pending').charAt(0).toUpperCase() + (doc.status || 'pending').slice(1)}
+                        </span>
+                    </div>
+                    <div class="appointment-body">
+                        <div class="appointment-info">
+                            <p><strong>File Name:</strong> ${doc.fileName}</p>
+                            <p><strong>File Size:</strong> ${formatFileSize(doc.fileSize)}</p>
+                            <p><strong>Uploaded:</strong> ${formatDate(doc.uploadedAt)}</p>
+                            ${doc.verifiedBy ? `<p><strong>Verified By:</strong> ${doc.verifiedBy}</p>` : ''}
+                            ${doc.verifiedAt ? `<p><strong>Verified At:</strong> ${formatDate(doc.verifiedAt)}</p>` : ''}
+                            ${doc.notes ? `<p><strong>Notes:</strong> ${doc.notes}</p>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getProgressWidth(status) {
+            const progressMap = {
+                'pending': 25,
+                'approved': 50,
+                'scheduled': 75,
+                'completed': 100,
+                'rejected': 0
+            };
+            return progressMap[status] || 0;
+        }
+
+        function getAppointmentTypeText(type) {
+            const types = {
+                'new_id': 'New ID Application',
+                'replacement': 'ID Replacement',
+                'renewal': 'ID Renewal'
+            };
+            return types[type] || 'ID Appointment';
+        }
+
+        function getDocumentTypeText(type) {
+            const types = {
+                'cor': 'Certificate of Registration',
+                'id_picture': 'ID Picture',
+                'school_id': 'School ID',
+                'proof_of_enrollment': 'Proof of Enrollment',
+                'other': 'Other Document'
+            };
+            return types[type] || type;
+        }
+
+        function getTimeText(time) {
+            const times = {
+                'morning': 'Morning (9:00 AM - 12:00 PM)',
+                'afternoon': 'Afternoon (1:00 PM - 4:00 PM)'
+            };
+            return times[time] || time;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+    </script>
+
+    <style>
+        .upload-container {
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .upload-instructions {
+            background: var(--light-gray);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+        }
+
+        .upload-instructions h4 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .upload-instructions ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .upload-instructions li {
+            margin-bottom: 5px;
+        }
+
+        .upload-preview {
+            background: var(--light);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            border: 2px dashed var(--primary);
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .preview-content {
+            margin: 15px 0;
+        }
+
+        .file-info {
+            background: var(--light-gray);
+            padding: 10px;
+            border-radius: var(--border-radius);
+            text-align: left;
+            margin-top: 10px;
+        }
+
+        .upload-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .pdf-preview, .file-preview {
+            text-align: center;
+            color: var(--gray);
+        }
+
+        .help-content {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .help-item h4 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .faq-item {
+            background: var(--light-gray);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--primary);
+        }
+
+        .faq-item strong {
+            color: var(--dark);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .faq-item p {
+            margin: 0;
+            color: var(--gray);
+        }
+
+        .contact-info {
+            background: var(--light-gray);
+            padding: 15px;
+            border-radius: var(--border-radius);
+        }
+
+        .contact-info p {
+            margin: 8px 0;
+        }
+
+        .download-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status-requirements {
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .status-requirements h4 {
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .status-requirements ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .status-requirements li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .text-success {
+            color: #28a745;
+        }
+
+        .text-warning {
+            color: #ffc107;
+        }
+
+        .appointment-history {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: var(--light);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--primary);
+        }
+
+        .history-info {
+            flex: 1;
+        }
+
+        .history-date {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .status-success, .status-progress, .status-started {
+            padding: 20px;
+            border-radius: var(--border-radius);
+            background: var(--light);
+        }
+
+        .status-success {
+            border-left: 4px solid #28a745;
+        }
+
+        .status-progress {
+            border-left: 4px solid var(--primary);
+        }
+
+        .status-started {
+            border-left: 4px solid var(--warning);
+        }
+
+        .success-header, .progress-header, .started-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            text-align: center;
+        }
+
+        .step i {
+            font-size: 1.5rem;
+        }
+
+        .step.completed i {
+            color: #28a745;
+        }
+
+        .step.active i {
+            color: var(--primary);
+        }
+
+        .step:not(.completed):not(.active) i {
+            color: var(--gray);
+        }
+
+        .step span {
+            font-size: 0.8rem;
+        }
+
+        .next-steps {
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--light-gray);
+            border-radius: var(--border-radius);
+        }
+
+        .next-steps h4 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .next-steps ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .next-steps li {
+            margin-bottom: 5px;
+        }
+
+        .success-actions {
+            margin-top: 20px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .help-content {
+                gap: 20px;
+            }
+            
+            .download-links {
+                flex-direction: column;
+            }
+            
+            .upload-actions {
+                flex-direction: column;
+            }
+            
+            .history-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .progress-steps {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+
+</body>
+</html>

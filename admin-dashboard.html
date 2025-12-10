@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - ID Scheduling System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-id-card"></i>
+                    <h1>ID Scheduling System - Admin</h1>
+                </div>
+                <nav class="nav-links">
+                    <a href="admin-dashboard.html" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                    <!-- Top quick actions for admin (mirrors sidebar functionality) -->
+                    <div class="header-actions" style="display:flex;gap:10px;align-items:center;margin-left:16px;">
+                        <button id="topPendingBtn" class="btn btn-sm btn-outline" title="Pending Appointments">
+                            <i class="fas fa-clock"></i>
+                        </button>
+                        <button id="topManageBtn" class="btn btn-sm btn-outline" title="Manage Appointments">
+                            <i class="fas fa-tasks"></i>
+                        </button>
+                        <button id="topUsersBtn" class="btn btn-sm btn-outline" title="Manage Users">
+                            <i class="fas fa-users-cog"></i>
+                        </button>
+                        <button id="topDocsBtn" class="btn btn-sm btn-outline" title="Document Review">
+                            <i class="fas fa-file-verify"></i>
+                        </button>
+                        <button id="topReportsBtn" class="btn btn-sm btn-outline" title="Reports">
+                            <i class="fas fa-chart-bar"></i>
+                        </button>
+                        <a href="admin-settings.html" id="topSettingsBtn" class="btn btn-sm btn-outline" title="Settings">
+                            <i class="fas fa-cog"></i>
+                        </a>
+                    </div>
+                </nav>
+                <div class="user-info">
+                    <img id="adminAvatar" src="https://ui-avatars.com/api/?name=Admin&background=random" 
+                         alt="Admin Avatar" class="user-avatar">
+                    <span id="adminName">Admin</span>
+                    <button class="btn btn-outline" id="adminLogoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="container">
+            <div class="dashboard">
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <ul class="sidebar-menu">
+                        <li><a href="admin-dashboard.html" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                        <li><a href="#" id="pendingAppointmentsBtn"><i class="fas fa-clock"></i> Pending Appointments</a></li>
+                        <li><a href="#" id="manageAllAppointmentsBtn"><i class="fas fa-tasks"></i> Manage Appointments</a></li>
+                        <li><a href="#" id="manageUsersBtn"><i class="fas fa-users-cog"></i> Manage Users</a></li>
+                        <li><a href="#" id="documentReviewBtn"><i class="fas fa-file-verify"></i> Document Review</a></li>
+                        <li><a href="#" id="reportsBtn"><i class="fas fa-chart-bar"></i> Reports & Analytics</a></li>
+                        <li><a href="settings.html"><i class="fas fa-cogs"></i> System Settings</a></li>
+                    </ul>
+                </aside>
+
+                <!-- Content Area -->
+                <section class="content">
+                    <h2 class="page-title">Admin Dashboard</h2>
+                    
+                    <!-- Stats Overview -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalAppointments">0</h3>
+                                <p>Total Appointments</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon pending">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="pendingAppointments">0</h3>
+                                <p>Pending Approval</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon users">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalUsers">0</h3>
+                                <p>Total Users</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon documents">
+                                <i class="fas fa-file-upload"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="pendingDocuments">0</h3>
+                                <p>Pending Documents</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Appointments -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Pending Appointments</h3>
+                            <a href="#" class="btn btn-outline btn-sm" id="viewAllPendingBtn">View All</a>
+                        </div>
+                        <div id="pendingAppointmentsContainer">
+                            <div class="empty-state">
+                                <i class="fas fa-check-circle"></i>
+                                <h3>No Pending Appointments</h3>
+                                <p>All appointments have been processed.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manage Appointments -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Manage Appointments</h3>
+                            <a href="#" class="btn btn-outline btn-sm" id="refreshManageAppointmentsBtn">Refresh</a>
+                        </div>
+                        <div id="manageAppointmentsContainer">
+                            <div class="empty-state">
+                                <i class="fas fa-tasks"></i>
+                                <h3>No Appointments</h3>
+                                <p>All appointments will appear here.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Recent Activity</h3>
+                        </div>
+                        <div id="recentActivityContainer">
+                            <div class="empty-state">
+                                <i class="fas fa-history"></i>
+                                <h3>No Recent Activity</h3>
+                                <p>Activity will appear here as users interact with the system.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Document Review -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Document Review</h3>
+                            <a href="#" class="btn btn-outline btn-sm" id="refreshDocsBtn">Refresh</a>
+                        </div>
+                        <div id="documentReviewContainer">
+                            <div class="empty-state">
+                                <i class="fas fa-file-check"></i>
+                                <h3>No Pending Documents</h3>
+                                <p>All student documents have been reviewed.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reports & Analytics -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Reports & Analytics</h3>
+                            <a href="#" class="btn btn-outline btn-sm" id="refreshReportsBtn">Refresh</a>
+                        </div>
+                        <div id="reportsContainer">
+                            <div class="empty-state">
+                                <i class="fas fa-chart-bar"></i>
+                                <h3>No Reports Generated</h3>
+                                <p>Click 'Refresh' to generate system reports.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card">
+                        <h3 class="card-header">Quick Actions</h3>
+                        <div class="quick-actions">
+                            <button class="btn btn-primary" id="processAppointmentsBtn">
+                                <i class="fas fa-tasks"></i> Process Appointments
+                            </button>
+                            <button class="btn btn-secondary" id="manageUsersQuickBtn">
+                                <i class="fas fa-user-cog"></i> Manage Users
+                            </button>
+                            <button class="btn btn-success" id="generateReportsBtn">
+                                <i class="fas fa-chart-line"></i> Generate Reports
+                            </button>
+                            <button class="btn btn-warning" id="systemSettingsBtn">
+                                <i class="fas fa-cogs"></i> System Settings
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Appointment Details Modal -->
+    <div class="modal" id="appointmentDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Appointment Details</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div id="appointmentDetailsContent">
+                <!-- Dynamic content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Appointment Modal -->
+    <div class="modal" id="manageAppointmentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Manage Appointment</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="manageAppointmentForm">
+                <input type="hidden" id="managedAppointmentId">
+                <div class="form-group">
+                    <label for="appointmentStatus">Status</label>
+                    <select id="appointmentStatus" class="form-control" required>
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="scheduled">Scheduled</option>
+                        <option value="completed">Completed</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="scheduledDate">Scheduled Date</label>
+                    <input type="date" id="scheduledDate" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="scheduledTime">Scheduled Time</label>
+                    <select id="scheduledTime" class="form-control">
+                        <option value="">Select time</option>
+                        <option value="09:00">9:00 AM</option>
+                        <option value="09:30">9:30 AM</option>
+                        <option value="10:00">10:00 AM</option>
+                        <option value="10:30">10:30 AM</option>
+                        <option value="11:00">11:00 AM</option>
+                        <option value="11:30">11:30 AM</option>
+                        <option value="13:00">1:00 PM</option>
+                        <option value="13:30">1:30 PM</option>
+                        <option value="14:00">2:00 PM</option>
+                        <option value="14:30">2:30 PM</option>
+                        <option value="15:00">3:00 PM</option>
+                        <option value="15:30">3:30 PM</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="adminRemarks">Admin Remarks</label>
+                    <textarea id="adminRemarks" class="form-control" rows="3" placeholder="Enter remarks for the student..."></textarea>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-save"></i> Update Appointment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reject Appointment Modal -->
+    <div class="modal" id="rejectModal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3>Reject Appointment</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="rejectForm">
+                <input type="hidden" id="rejectAppointmentId">
+                <div class="form-group">
+                    <label for="rejectionReason">Rejection Reason</label>
+                    <textarea id="rejectionReason" class="form-control" rows="4" 
+                              placeholder="Please provide a reason for rejecting this appointment..." required></textarea>
+                    <small class="form-text">This message will be sent to the student.</small>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-danger" style="width: 100%;">
+                        <i class="fas fa-times"></i> Reject Appointment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Theme Toggle -->
+    <div class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container"></div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Firebase SDK (MUST load first) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <!-- Project Scripts (load after Firebase) -->
+    <script src="JS/firebase-config.js"></script>
+    <script src="JS/firebase-auth.js"></script>
+    <script src="JS/data.js"></script>
+    <script src="JS/auth.js"></script>
+    <script src="JS/admin.js"></script>
+    
+    <script>
+        // Initialize admin dashboard when DOM is loaded
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Add a small delay to ensure authManager has initialized
+            await new Promise(resolve => setTimeout(resolve, 100));
+            
+            console.log('[admin-dashboard] Checking authentication...', {
+                authenticated: authManager.isAuthenticated(),
+                isAdmin: authManager.isAdmin(),
+                currentUser: authManager.getCurrentUser(),
+                localUser: JSON.parse(localStorage.getItem('currentUser') || 'null')
+            });
+            
+            // Check if user is logged in
+            if (!authManager.isAuthenticated()) {
+                console.warn('[admin-dashboard] User not authenticated, redirecting to login');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Verify admin role
+            if (!authManager.isAdmin()) {
+                console.warn('[admin-dashboard] User is not admin, redirecting to dashboard');
+                console.warn('[admin-dashboard] Role:', authManager.getCurrentUser()?.role);
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            console.log('Admin authenticated, initializing dashboard');
+
+            // Initialize theme
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                const savedTheme = localStorage.getItem('theme') || 'light';
+                document.body.setAttribute('data-theme', savedTheme);
+                const icon = themeToggle.querySelector('i');
+                if (icon) {
+                    icon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+                }
+
+                themeToggle.addEventListener('click', () => {
+                    document.body.setAttribute('data-theme', 
+                        document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+                    
+                    const icon = themeToggle.querySelector('i');
+                    if (icon) {
+                        if (document.body.getAttribute('data-theme') === 'dark') {
+                            icon.className = 'fas fa-sun';
+                        } else {
+                            icon.className = 'fas fa-moon';
+                        }
+                    }
+                    
+                    localStorage.setItem('theme', document.body.getAttribute('data-theme'));
+                });
+            }
+
+            // Logout functionality
+            const logoutBtn = document.getElementById('adminLogoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', async () => {
+                    try {
+                        await authManager.logout();
+                        window.location.href = 'login.html';
+                    } catch (error) {
+                        console.error('Logout error:', error);
+                        showToast('Error during logout', 'error');
+                    }
+                });
+            }
+
+            // Load admin data
+            await loadAdminData();
+
+            // Initialize admin dashboard
+            if (typeof AdminDashboard !== 'undefined') {
+                adminDashboard = new AdminDashboard();
+                window.adminDashboard = adminDashboard;
+                console.log('[admin-dashboard] AdminDashboard initialized:', adminDashboard);
+            } else {
+                console.error('[admin-dashboard] AdminDashboard class not found!');
+            }
+        });
+
+        async function loadAdminData() {
+            try {
+                const user = authManager.getCurrentUser();
+                
+                // Update UI with admin data
+                document.getElementById('adminName').textContent = user.fullName || 'Admin';
+                
+                if (user.profilePicture) {
+                    document.getElementById('adminAvatar').src = user.profilePicture;
+                } else {
+                    // Generate avatar based on name
+                    const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullName || 'Admin')}&background=random`;
+                    document.getElementById('adminAvatar').src = avatarUrl;
+                }
+            } catch (error) {
+                console.error('Error loading admin data:', error);
+            }
+        }
+    </script>
+
+</body>
+</html>
